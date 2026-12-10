@@ -568,4 +568,4 @@ handleSearchChange = (event) => {
   }
 }
 
-export default withCompany(withAuth(Termekek));
+export default withAuth(withCompany(Termekek));

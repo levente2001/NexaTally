@@ -347,4 +347,4 @@ class Raktarkeszlet extends React.Component {
   }
 }
 
-export default withCompany(withAuth(Raktarkeszlet));
+export default withAuth(withCompany(Raktarkeszlet));

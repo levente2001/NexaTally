@@ -573,4 +573,4 @@ componentWillUnmount() {
    
 }
 
-export default withCompany(withAuth(Home));
+export default withAuth(withCompany(Home));
