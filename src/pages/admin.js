@@ -296,4 +296,4 @@ class Admin extends React.Component {
   }
 }
 
-export default withCompany(withAuth(Admin));
+export default withAuth(withCompany(Admin));
