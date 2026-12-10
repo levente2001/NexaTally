@@ -34,7 +34,8 @@
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "pack": "electron-builder --dir",
-    "dist": "electron-builder --windows"
+    "dist": "electron-builder --windows",
+    "test:rules": "firebase emulators:exec --only database --project demo-nexatally \"node --test tests/rules.test.js\""
   },
   "eslintConfig": {
     "extends": "react-app"

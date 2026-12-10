@@ -31,7 +31,8 @@ export function attachAuthListener(handler) {
 }
 
 export async function createNewUser(email, password) {
-  await firebase.auth().createUserWithEmailAndPassword(email, password);
+  const credential = await firebase.auth().createUserWithEmailAndPassword(email, password);
+  return credential.user;
 }
 
 export async function signIn(email, password) {

@@ -4,6 +4,8 @@ import { Redirect, Link } from "react-router-dom";
 import { Modal } from 'react-responsive-modal';
 import 'react-responsive-modal/styles.css';
 import { authStates, withAuth } from "../components/auth";
+import { withCompany } from "../components/company";
+import { isManagerRole } from "../utils/companyModel";
 import Firebase from "firebase";
 import { signOut, initialize } from "../utils/firebase";
 import Loader from "../components/loader";
@@ -68,7 +70,7 @@ class Home extends React.Component {
   handleZaras(e) {
     e.preventDefault();
     initialize();
-    const itemsRef = Firebase.database().ref(`rev/${this.state.userId}`);
+    const itemsRef = Firebase.database().ref(`companyData/${this.state.companyId}/rev`);
     itemsRef.remove();
     let numbers = this.state.lista
     let result = numbers.filter(item => item.vendeg)
@@ -111,7 +113,7 @@ class Home extends React.Component {
   handleSubmit(e) {
     e.preventDefault();
     initialize();
-    const itemsRef = Firebase.database().ref(`items/${this.state.userId}`);
+    const itemsRef = Firebase.database().ref(`companyData/${this.state.companyId}/items`);
     const item = {
       user: this.state.value
     }
@@ -123,8 +125,8 @@ class Home extends React.Component {
 
   handleSubmitFiz = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
-    const { userId, id, cimnev, lista } = this.state;
-    if (!userId || !id || !cimnev) return;
+    const { companyId, id, cimnev, lista } = this.state;
+    if (!companyId || !id || !cimnev) return;
     const total = lista.filter(line => line.vendeg === cimnev)
       .reduce((sum, line) => sum + Number(line.ar || 0) * Number(line.szamlalo || 0), 0);
     if (!Number.isFinite(total) || total < 0) {
@@ -132,25 +134,25 @@ class Home extends React.Component {
       return;
     }
     try {
-      const orderRef = Firebase.database().ref("items/" + userId + "/" + id);
+      const orderRef = Firebase.database().ref("companyData/" + companyId + "/items/" + id);
       const currentOrder = await orderRef.once("value");
       if (!currentOrder.exists() || currentOrder.val().user !== cimnev) {
         alert("A vendég már nem szerepel a listában.");
         return;
       }
-      const linesRef = Firebase.database().ref("tetelek/" + userId);
+      const linesRef = Firebase.database().ref("companyData/" + companyId + "/tetelek");
       const snapshot = await linesRef.once("value");
       const updates = {};
       snapshot.forEach(child => {
         if (child.val().vendeg === cimnev) updates[child.key] = null;
       });
       // One atomic multi-location write prevents recording revenue without closing the order.
-      const revenueKey = Firebase.database().ref("rev/" + userId).push().key;
+      const revenueKey = Firebase.database().ref("companyData/" + companyId + "/rev").push().key;
       const atomicUpdates = {
-        ["rev/" + userId + "/" + revenueKey]: { vegosszeg: total },
-        ["items/" + userId + "/" + id]: null
+        ["companyData/" + companyId + "/rev/" + revenueKey]: { vegosszeg: total, createdAt: Date.now(), createdBy: this.props.user.uid },
+        ["companyData/" + companyId + "/items/" + id]: null
       };
-      Object.keys(updates).forEach(key => { atomicUpdates["tetelek/" + userId + "/" + key] = null; });
+      Object.keys(updates).forEach(key => { atomicUpdates["companyData/" + companyId + "/tetelek/" + key] = null; });
       await Firebase.database().ref().update(atomicUpdates);
       this.setState({ cimnev: "", id: "", openModalllll: false });
     } catch (error) {
@@ -161,8 +163,8 @@ class Home extends React.Component {
 
   // A Firebase transaction prevents parallel mobile clients from overwriting stock.
   adjustIngredients = async (productName, factor) => {
-    const { userId } = this.state;
-    const productsSnapshot = await Firebase.database().ref("sale/" + userId)
+    const { companyId } = this.state;
+    const productsSnapshot = await Firebase.database().ref("companyData/" + companyId + "/sale")
       .orderByChild("nev").equalTo(productName).once("value");
     const products = productsSnapshot.val();
     if (!products) return;
@@ -173,7 +175,7 @@ class Home extends React.Component {
       for (const [name, amount] of ingredients) {
         const change = Number(amount) * factor;
         if (!Number.isFinite(change)) throw new Error("Hibás alapanyag-mennyiség: " + name);
-        const quantityRef = Firebase.database().ref("warehouse/" + userId + "/" + name + "/quantity");
+        const quantityRef = Firebase.database().ref("companyData/" + companyId + "/warehouse/" + name + "/quantity");
         const result = await quantityRef.transaction(current => {
           if (current === null || current === undefined) return undefined;
           const next = Number(current) + change;
@@ -195,7 +197,7 @@ class Home extends React.Component {
 
   handleSubmitTetelTorles = async e => {
     if (e && e.preventDefault) e.preventDefault();
-    const itemRef = Firebase.database().ref("tetelek/" + this.state.userId + "/" + this.state.idt);
+    const itemRef = Firebase.database().ref("companyData/" + this.state.companyId + "/tetelek/" + this.state.idt);
     try {
       const snapshot = await itemRef.once("value");
       const item = snapshot.val();
@@ -209,7 +211,7 @@ class Home extends React.Component {
   };
 
   decrementSzamlalo = async itemId => {
-    const ref = Firebase.database().ref("tetelek/" + this.state.userId + "/" + itemId);
+    const ref = Firebase.database().ref("companyData/" + this.state.companyId + "/tetelek/" + itemId);
     try {
       const snapshot = await ref.once("value");
       const item = snapshot.val();
@@ -224,7 +226,7 @@ class Home extends React.Component {
   };
 
   incrementSzamlalo = async itemId => {
-    const ref = Firebase.database().ref("tetelek/" + this.state.userId + "/" + itemId);
+    const ref = Firebase.database().ref("companyData/" + this.state.companyId + "/tetelek/" + itemId);
     try {
       const snapshot = await ref.once("value");
       const item = snapshot.val();
@@ -238,12 +240,12 @@ class Home extends React.Component {
   };
 
   handleSubmitTerm = async () => {
-    const { userId, cimnev, tetel, ar } = this.state;
-    if (!userId || !cimnev || !tetel || !Number.isFinite(Number(ar)) || Number(ar) < 0) {
+    const { companyId, cimnev, tetel, ar } = this.state;
+    if (!companyId || !cimnev || !tetel || !Number.isFinite(Number(ar)) || Number(ar) < 0) {
       alert("Válassz vendéget és érvényes terméket!");
       return;
     }
-    const ref = Firebase.database().ref("tetelek/" + userId);
+    const ref = Firebase.database().ref("companyData/" + companyId + "/tetelek");
     try {
       const snapshot = await ref.orderByChild("tetel").equalTo(tetel).once("value");
       let existingId = null;
@@ -327,44 +329,44 @@ onCloseMmodallll = ()=>{
 componentDidMount() {
   initialize();
   this.dbListeners = [];
-  this.unsubscribeAuth = Firebase.auth().onAuthStateChanged(user => {
-    for (const [ref, callback] of this.dbListeners) ref.off("value", callback);
-    this.dbListeners = [];
-    if (!user) return;
-    const uid = user.uid;
-    this.setState({ dolgozo: user.email || "", userId: uid });
-    const observe = (path, onValue) => {
-      const ref = Firebase.database().ref(path + "/" + uid);
-      const callback = snapshot => onValue(snapshot.val() || {});
-      ref.on("value", callback);
-      this.dbListeners.push([ref, callback]);
-    };
-    observe("categories", entries => this.setState({ customCategories: Object.values(entries) }));
-    observe("items", entries => this.setState({
-      items: Object.entries(entries).map(([id, value]) => ({ id, user: value.user }))
-    }));
-    observe("sale", entries => this.setState({
-      termekek: Object.entries(entries).map(([id, value]) => ({
-        id, cat: value.cat, ar: value.ar, nev: value.nev,
-        ingredients: Object.entries(value.ingredients || {}).map(([name, quantity]) => ({ name, quantity }))
-      }))
-    }));
+  const companyId = this.props.companyId;
+  this.setState({
+    dolgozo: (this.props.user && this.props.user.email) || "",
+    companyId,
+  });
+  const observe = (section, onValue) => {
+    const ref = Firebase.database().ref("companyData/" + companyId + "/" + section);
+    const callback = snapshot => onValue(snapshot.val() || {});
+    ref.on("value", callback);
+    this.dbListeners.push([ref, callback]);
+  };
+  observe("categories", entries => this.setState({ customCategories: Object.values(entries) }));
+  observe("items", entries => this.setState({
+    items: Object.entries(entries).map(([id, value]) => ({ id, user: value.user }))
+  }));
+  observe("sale", entries => this.setState({
+    termekek: Object.entries(entries).map(([id, value]) => ({
+      id, cat: value.cat, ar: value.ar, nev: value.nev,
+      ingredients: Object.entries(value.ingredients || {}).map(([name, quantity]) => ({ name, quantity }))
+    }))
+  }));
+  // Revenue is manager-only in the rules; staff can still record payments.
+  if (isManagerRole(this.props.companyRole)) {
     observe("rev", entries => this.setState({
       bevtl: Object.values(entries).map(value => ({ ossz: Number(value.vegosszeg) || 0 }))
     }));
-    observe("tetelek", entries => this.setState({
-      lista: Object.entries(entries).map(([id, value]) => ({
-        id, ar: value.ar, tetel: value.tetel, vendeg: value.vendeg,
-        szamlalo: value.szamlalo
-      }))
-    }));
-  });
+  }
+  observe("tetelek", entries => this.setState({
+    lista: Object.entries(entries).map(([id, value]) => ({
+      id, ar: value.ar, tetel: value.tetel, vendeg: value.vendeg,
+      szamlalo: value.szamlalo
+    }))
+  }));
   this.timer = setInterval(() => this.setState({ currentDate: new Date() }), 1000);
 }
 
 componentWillUnmount() {
   clearInterval(this.timer);
-  if (this.unsubscribeAuth) this.unsubscribeAuth();
   for (const [ref, callback] of (this.dbListeners || [])) ref.off("value", callback);
 }
 
@@ -395,7 +397,7 @@ componentWillUnmount() {
         revenue={resultt}
         selectGuest={guest => this.setState({ cimnev: guest.user, id: guest.id })}
         createGuest={name => {
-          const guestRef = Firebase.database().ref("items/" + this.state.userId).push();
+          const guestRef = Firebase.database().ref("companyData/" + this.state.companyId + "/items").push();
           guestRef.set({ user: name });
           this.setState({ cimnev: name, id: guestRef.key });
         }}
@@ -537,7 +539,6 @@ componentWillUnmount() {
               <ul className="cucclist">
                 {this.state.lista.filter(item => item.vendeg === this.state.cimnev).map((item) => {
                   let szamlalo = item.szamlalo;
-                  //const itemsRefs = Firebase.database().ref('tetelek/' + item.id);
                   return (
                   <li  key={item.id}>
                     <div className="tetelelista">
@@ -572,4 +573,4 @@ componentWillUnmount() {
    
 }
 
-export default withAuth(Home);
+export default withCompany(withAuth(Home));

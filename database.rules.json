@@ -1,0 +1,151 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "companies": {
+      "$companyId": {
+        ".read": "auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists()",
+        ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid && newData.child('plan').val() === 'free') || (data.exists() && (auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists() && (root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'owner' || root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'admin')) && newData.child('ownerUid').val() === data.child('ownerUid').val() && newData.child('plan').val() === data.child('plan').val()))",
+        ".validate": "newData.hasChildren(['name','ownerUid','plan','createdAt']) && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 120 && newData.child('ownerUid').isString() && newData.child('createdAt').isNumber()"
+      }
+    },
+    "companyMembers": {
+      "$companyId": {
+        ".read": "auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists()",
+        "$uid": {
+          ".write": "auth != null && ((!data.exists() && $uid === auth.uid && newData.child('role').val() === 'owner' && newData.child('email').val() === auth.token.email.toLowerCase() && root.child('companies').child($companyId).child('ownerUid').val() === auth.uid) || (!data.exists() && $uid === auth.uid && newData.hasChild('inviteId') && root.child('invites').child(newData.child('inviteId').val()).child('companyId').val() === $companyId && root.child('invites').child(newData.child('inviteId').val()).child('email').val() === auth.token.email.toLowerCase() && root.child('invites').child(newData.child('inviteId').val()).child('role').val() === newData.child('role').val() && root.child('invites').child(newData.child('inviteId').val()).child('status').val() === 'pending' && root.child('invites').child(newData.child('inviteId').val()).child('expiresAt').val() > now) || (data.exists() && newData.exists() && (auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists() && root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'owner') && data.child('role').val() !== 'owner' && (newData.child('role').val() === 'admin' || newData.child('role').val() === 'staff') && newData.child('email').val() === data.child('email').val()) || (data.exists() && !newData.exists() && data.child('role').val() !== 'owner' && ((auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists() && root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'owner') || (root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'admin' && data.child('role').val() === 'staff'))))",
+          ".validate": "newData.hasChildren(['role','email','status','joinedAt']) && (newData.child('role').val() === 'owner' || newData.child('role').val() === 'admin' || newData.child('role').val() === 'staff') && newData.child('email').isString() && newData.child('status').val() === 'active' && newData.child('joinedAt').isNumber()"
+        }
+      }
+    },
+    "userCompanies": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$companyId": {
+          ".write": "auth != null && (($uid === auth.uid && newData.exists() && ((root.child('companyMembers').child($companyId).child($uid).exists() && root.child('companyMembers').child($companyId).child($uid).child('role').val() === newData.child('role').val()) || (newData.child('role').val() === 'owner' && root.child('companies').child($companyId).child('ownerUid').val() === auth.uid) || (newData.hasChild('inviteId') && root.child('invites').child(newData.child('inviteId').val()).child('companyId').val() === $companyId && root.child('invites').child(newData.child('inviteId').val()).child('email').val() === auth.token.email.toLowerCase() && root.child('invites').child(newData.child('inviteId').val()).child('role').val() === newData.child('role').val() && root.child('invites').child(newData.child('inviteId').val()).child('status').val() === 'pending' && root.child('invites').child(newData.child('inviteId').val()).child('expiresAt').val() > now))) || (newData.exists() && (auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists() && root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'owner') && root.child('companyMembers').child($companyId).child($uid).exists() && root.child('companyMembers').child($companyId).child($uid).child('role').val() !== 'owner' && (newData.child('role').val() === 'admin' || newData.child('role').val() === 'staff')) || (!newData.exists() && data.child('role').val() !== 'owner' && ($uid === auth.uid || (auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists() && root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'owner') || (root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'admin' && (!data.exists() || data.child('role').val() === 'staff')))))",
+          ".validate": "newData.hasChild('role') && (newData.child('role').val() === 'owner' || newData.child('role').val() === 'admin' || newData.child('role').val() === 'staff')"
+        }
+      }
+    },
+    "invites": {
+      "$inviteId": {
+        ".read": "auth != null && (data.child('email').val() === auth.token.email.toLowerCase() || (auth != null && root.child('companyMembers').child(data.child('companyId').val()).child(auth.uid).exists() && (root.child('companyMembers').child(data.child('companyId').val()).child(auth.uid).child('role').val() === 'owner' || root.child('companyMembers').child(data.child('companyId').val()).child(auth.uid).child('role').val() === 'admin')))",
+        ".write": "auth != null && ((!data.exists() && (auth != null && root.child('companyMembers').child(newData.child('companyId').val()).child(auth.uid).exists() && (root.child('companyMembers').child(newData.child('companyId').val()).child(auth.uid).child('role').val() === 'owner' || root.child('companyMembers').child(newData.child('companyId').val()).child(auth.uid).child('role').val() === 'admin')) && newData.child('createdBy').val() === auth.uid && newData.child('status').val() === 'pending' && (newData.child('role').val() === 'admin' || newData.child('role').val() === 'staff') && newData.child('expiresAt').val() > now && newData.child('expiresAt').val() < now + 2592000000) || (data.exists() && newData.exists() && data.child('status').val() === 'pending' && newData.child('companyId').val() === data.child('companyId').val() && newData.child('email').val() === data.child('email').val() && newData.child('role').val() === data.child('role').val() && ((newData.child('status').val() === 'revoked' && (auth != null && root.child('companyMembers').child(data.child('companyId').val()).child(auth.uid).exists() && (root.child('companyMembers').child(data.child('companyId').val()).child(auth.uid).child('role').val() === 'owner' || root.child('companyMembers').child(data.child('companyId').val()).child(auth.uid).child('role').val() === 'admin'))) || (newData.child('status').val() === 'accepted' && data.child('email').val() === auth.token.email.toLowerCase() && newData.child('acceptedBy').val() === auth.uid && root.child('companyMembers').child(data.child('companyId').val()).child(auth.uid).exists()))) || (data.exists() && !newData.exists() && (auth != null && root.child('companyMembers').child(data.child('companyId').val()).child(auth.uid).exists() && (root.child('companyMembers').child(data.child('companyId').val()).child(auth.uid).child('role').val() === 'owner' || root.child('companyMembers').child(data.child('companyId').val()).child(auth.uid).child('role').val() === 'admin'))))",
+        ".validate": "newData.hasChildren(['companyId','email','role','status','createdBy','createdAt','expiresAt']) && newData.child('email').isString() && newData.child('email').val() === newData.child('email').val().toLowerCase() && newData.child('email').val().contains('@') && newData.child('createdAt').isNumber() && newData.child('expiresAt').isNumber()"
+      }
+    },
+    "companyInvites": {
+      "$companyId": {
+        ".read": "(auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists() && (root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'owner' || root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'admin'))",
+        "$inviteId": {
+          ".write": "(auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists() && (root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'owner' || root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'admin'))",
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    },
+    "companyData": {
+      "$companyId": {
+        "items": {
+          ".read": "auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists()",
+          ".write": "auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists()"
+        },
+        "tetelek": {
+          ".read": "auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists()",
+          ".write": "auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists()",
+          ".indexOn": [
+            "tetel",
+            "vendeg"
+          ]
+        },
+        "sale": {
+          ".read": "auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists()",
+          ".write": "(auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists() && (root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'owner' || root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'admin'))",
+          ".indexOn": [
+            "nev"
+          ]
+        },
+        "categories": {
+          ".read": "auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists()",
+          ".write": "(auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists() && (root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'owner' || root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'admin'))"
+        },
+        "products": {
+          ".read": "auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists()",
+          ".write": "(auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists() && (root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'owner' || root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'admin'))"
+        },
+        "warehouse": {
+          ".read": "auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists()",
+          ".write": "(auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists() && (root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'owner' || root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'admin'))",
+          "$ingredient": {
+            "quantity": {
+              ".write": "auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists()",
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            }
+          }
+        },
+        "rev": {
+          ".read": "(auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists() && (root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'owner' || root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'admin'))",
+          ".write": "(auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists() && (root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'owner' || root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'admin'))",
+          "$entry": {
+            ".write": "auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists() && (!data.exists() || (auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists() && (root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'owner' || root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'admin')))",
+            ".validate": "newData.hasChild('vegosszeg') && newData.child('vegosszeg').isNumber() && newData.child('vegosszeg').val() >= 0"
+          }
+        }
+      }
+    },
+    "subscriptions": {
+      "$companyId": {
+        ".read": "(auth != null && root.child('companyMembers').child($companyId).child(auth.uid).exists() && (root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'owner' || root.child('companyMembers').child($companyId).child(auth.uid).child('role').val() === 'admin'))",
+        ".write": false
+      }
+    },
+    "items": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "tetelek": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".indexOn": [
+          "tetel",
+          "vendeg"
+        ]
+      }
+    },
+    "sale": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".indexOn": [
+          "nev"
+        ]
+      }
+    },
+    "warehouse": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "categories": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "rev": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "products": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    }
+  }
+}

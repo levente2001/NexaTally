@@ -4,6 +4,7 @@ import { Link, Redirect } from "react-router-dom";
 import { authStates, withAuth } from "../components/auth";
 import en from "../utils/i18n";
 import { createNewUser } from "../utils/firebase";
+import { createCompany } from "../utils/company";
 import Loader from "../components/loader";
 import { validateEmailPassword } from "../utils/helpers";
 
@@ -13,10 +14,12 @@ class SignUp extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
+      companyName: "",
       email: "",
       password: "",
       retype: "",
       error: "",
+      creatingCompany: false,
     };
     this.handleInputChange = this.handleInputChange.bind(this);
     this.handleSubmit = this.handleSubmit.bind(this);
@@ -64,16 +67,25 @@ class SignUp extends React.Component {
       return;
     }
 
+    this.setState({ creatingCompany: Boolean(this.state.companyName.trim()) });
     createNewUser(this.state.email, this.state.password)
-      .then(() => {
-        console.log("Signed Up!");
+      .then(async user => {
+        // Optional: invited employees leave this empty and accept their
+        // invite after signup instead of creating a separate company.
+        if (this.state.companyName.trim()) {
+          await createCompany(user, this.state.companyName);
+          this.setState({ creatingCompany: false });
+        }
       })
       .catch(e => {
+        this.setState({ creatingCompany: false });
         console.log("Error signing up", e);
         if (e.code === "auth/email-already-in-use") {
           this.setState({
             error: "Email already in use",
           });
+        } else if (e.message) {
+          this.setState({ error: e.message });
         }
       });
   }
@@ -83,7 +95,7 @@ class SignUp extends React.Component {
       return <Loader />;
     }
 
-    if (this.props.authState === authStates.LOGGED_IN) {
+    if (this.props.authState === authStates.LOGGED_IN && !this.state.creatingCompany) {
       return <Redirect to="/"></Redirect>;
     }
 
@@ -93,6 +105,13 @@ class SignUp extends React.Component {
       <form onSubmit={this.handleSubmit}>
         <div className="containerr">
           <h2>{en.GREETINGS.SIGNUP}</h2>
+
+          <input
+            type="text"
+            placeholder="Vállalkozás neve (meghívó esetén hagyd üresen)"
+            name="companyName"
+            onChange={this.handleInputChange}
+          />
 
           <input
             type="text"

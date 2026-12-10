@@ -1,5 +1,6 @@
 import React from "react";
 import { withAuth } from "../components/auth";
+import { withCompany } from "../components/company";
 import { Link } from "react-router-dom";
 import Firebase from "firebase";
 import { initialize } from "../utils/firebase";
@@ -22,7 +23,7 @@ class Raktarkeszlet extends React.Component {
           selectedQuantitytype: '',
           ingredientName: '',
           quantity: '',
-          userId: ''
+          companyId: ''
         };
         this.handleChangeIngredientName = this.handleChangeIngredientName.bind(this);
         this.handleChangeQuantity = this.handleChangeQuantity.bind(this);
@@ -31,27 +32,26 @@ class Raktarkeszlet extends React.Component {
 
     componentDidMount() {
         initialize();
+        const companyId = this.props.companyId;
+        this.setState({ companyId });
+        this.warehouseRef = Firebase.database().ref("companyData/" + companyId + "/warehouse");
+        this.warehouseCallback = snapshot => {
+            const items = snapshot.val() || {};
+            const newState = Object.keys(items).map(item => ({
+                id: item,
+                nev: items[item].name,
+                quantity: items[item].quantity,
+                type: items[item].type
+            }));
+            this.setState({ lista: newState });
+        };
+        this.warehouseRef.on("value", this.warehouseCallback);
+    }
 
-        Firebase.auth().onAuthStateChanged((user) => {
-            if (user) {
-                this.setState({ userId: user.uid }, () => {
-                    const itemsRef = Firebase.database().ref(`warehouse/${this.state.userId}`);
-                    itemsRef.on('value', (snapshot) => {
-                        let items = snapshot.val();
-                        let newState = [];
-                        for (let item in items) {
-                            newState.push({
-                                id: item,
-                                nev: items[item].name,
-                                quantity: items[item].quantity,
-                                type: items[item].type
-                            });
-                        }
-                        this.setState({ lista: newState });
-                    });
-                });
-            }
-        });
+    componentWillUnmount() {
+        if (this.warehouseRef && this.warehouseCallback) {
+            this.warehouseRef.off("value", this.warehouseCallback);
+        }
     }
 
     handleChangeIngredientName(e) {
@@ -67,7 +67,7 @@ class Raktarkeszlet extends React.Component {
         if (!this.state.ingredientName.trim() || !Number.isFinite(Number(this.state.quantity)) || Number(this.state.quantity) < 0 || !this.state.selectedQuantitytype) {
           alert("Adj meg egy nevet, nemnegatív mennyiséget és mértékegységet!"); return;
         }
-        const warehouseRef = Firebase.database().ref(`warehouse/${this.state.userId}/${this.state.ingredientName.trim()}`);
+        const warehouseRef = Firebase.database().ref(`companyData/${this.state.companyId}/warehouse/${this.state.ingredientName.trim()}`);
         warehouseRef.set({
             name: this.state.ingredientName,
             quantity: parseFloat(this.state.quantity),
@@ -86,7 +86,7 @@ class Raktarkeszlet extends React.Component {
             const newQuantity = Number(this.quantityInput.value);
             if (!Number.isFinite(newQuantity) || newQuantity < 0) { alert("Érvénytelen mennyiség"); return; }
             const newIngredientName = this.ingredientNameInput.value;
-            const itemsRef = Firebase.database().ref(`warehouse/${this.state.userId}`).child(this.state.selectedItem.id);
+            const itemsRef = Firebase.database().ref(`companyData/${this.state.companyId}/warehouse`).child(this.state.selectedItem.id);
             itemsRef.update({ 
                 name: newIngredientName,
                 quantity: Number(newQuantity) 
@@ -96,7 +96,7 @@ class Raktarkeszlet extends React.Component {
     }
 
     handleDeleteItem = (itemId) => {
-        const itemsRef = Firebase.database().ref(`warehouse/${this.state.userId}`).child(itemId);
+        const itemsRef = Firebase.database().ref(`companyData/${this.state.companyId}/warehouse`).child(itemId);
         itemsRef.remove();
         this.setState({ openModal: false, selectedItem: null });
     }
@@ -139,7 +139,7 @@ class Raktarkeszlet extends React.Component {
       <>
         <MobileStock items={this.state.lista}
           onAdjust={(item, delta) => {
-            const ref = Firebase.database().ref("warehouse/" + this.state.userId + "/" + item.id + "/quantity");
+            const ref = Firebase.database().ref("companyData/" + this.state.companyId + "/warehouse/" + item.id + "/quantity");
             ref.transaction(current => {
               if (current === null) return;
               const next = Number(current) + delta;
@@ -347,4 +347,4 @@ class Raktarkeszlet extends React.Component {
   }
 }
 
-export default withAuth(Raktarkeszlet);
+export default withCompany(withAuth(Raktarkeszlet));
