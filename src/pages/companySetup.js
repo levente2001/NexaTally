@@ -3,7 +3,7 @@ import { Link, Redirect } from "react-router-dom";
 import { authStates, withAuth } from "../components/auth";
 import Loader from "../components/loader";
 import { acceptInvite, createCompany, getInvite } from "../utils/company";
-import "../styles/login.css";
+import "../styles/company-setup.css";
 
 class CompanySetup extends React.Component {
   constructor(props) {
@@ -67,73 +67,94 @@ class CompanySetup extends React.Component {
         ? "/invite/" + this.state.inviteCode
         : "/company-setup";
       return (
-        <div className="containerr">
-          <h2>NexaTally meghívó</h2>
-          <p>
-            A folytatáshoz jelentkezz be vagy regisztrálj azzal az e-mail címmel,
-            amelyre a meghívó szól.
-          </p>
-          <p>
-            <Link to="/login">Bejelentkezés</Link>
-            {" · "}
-            <Link to="/signup">Regisztráció</Link>
-          </p>
-          <p style={{ color: "#666" }}>Belépés után nyisd meg újra ezt a linket: {next}</p>
-        </div>
+        <main className="company-setup-page">
+          <section className="company-setup-card">
+            <div className="company-setup-brand">
+              <div className="company-setup-logo">N</div>
+              <div><strong>NexaTally</strong><span>Egyszerű vendéglátói nyilvántartás</span></div>
+            </div>
+            <h1>Meghívód van</h1>
+            <p className="company-setup-lead">
+              A folytatáshoz jelentkezz be vagy regisztrálj azzal az e-mail címmel,
+              amelyre a meghívó szól. Belépés után nyisd meg újra a meghívó linkjét.
+            </p>
+            <div className="company-setup-links">
+              <Link to="/login">Bejelentkezés</Link>
+              <Link to="/signup">Regisztráció</Link>
+            </div>
+            <p className="company-setup-lead" style={{ marginTop: 18, fontSize: 13 }}>{next}</p>
+          </section>
+        </main>
       );
     }
     if (this.state.done) return <Redirect to="/" />;
 
     const { invite, inviteChecked } = this.state;
     return (
-      <div className="containerr">
-        <h2>Cég beállítása</h2>
-        <p>Bejelentkezve: {this.props.user && this.props.user.email}</p>
-        {this.state.error && <p className="error">{this.state.error}</p>}
-        {this.state.message && <p>{this.state.message}</p>}
-
-        <form onSubmit={this.handleAccept}>
-          <h3>Dolgozói meghívó elfogadása</h3>
-          <p>
-            Illeszd be a meghívókódot. E-mailt ebben a fázisban még nem küld a
-            rendszer; a meghívó linkjét a cég adminja másolja át neked.
+      <main className="company-setup-page">
+        <section className="company-setup-card">
+          <div className="company-setup-brand">
+            <div className="company-setup-logo">N</div>
+            <div><strong>NexaTally</strong><span>Egyszerű vendéglátói nyilvántartás</span></div>
+          </div>
+          <h1>Cég beállítása</h1>
+          <p className="company-setup-lead">
+            Hozd létre a vállalkozásod fiókját, vagy csatlakozz egy meglévő céghez meghívóval.
           </p>
-          <input
-            type="text"
-            placeholder="Meghívókód"
-            value={this.state.inviteCode}
-            onChange={e => this.setState({ inviteCode: e.target.value, inviteChecked: false })}
-          />
-          {inviteChecked && invite && (
-            <p>
-              Meghívó szerepkör: {invite.role === "admin" ? "admin" : "dolgozó"} · állapot:{" "}
-              {invite.status}
-            </p>
-          )}
-          {inviteChecked && !invite && this.state.inviteCode && (
-            <p className="error">
-              Ez a meghívó nem érhető el ezzel az e-mail címmel, vagy már nem érvényes.
-            </p>
-          )}
-          <button type="submit" disabled={this.state.busy || !this.state.inviteCode.trim()}>
-            Meghívó elfogadása
-          </button>
-        </form>
+          <div className="company-setup-user">
+            Bejelentkezve:&nbsp;<strong>{this.props.user && this.props.user.email}</strong>
+          </div>
+          {this.state.error && <p className="company-setup-alert error">{this.state.error}</p>}
+          {this.state.message && <p className="company-setup-alert info">{this.state.message}</p>}
 
-        <form onSubmit={this.handleCreate}>
-          <h3>Új cég létrehozása</h3>
-          <input
-            type="text"
-            placeholder="Vállalkozás neve"
-            value={this.state.companyName}
-            onChange={e => this.setState({ companyName: e.target.value })}
-            required
-          />
-          <button type="submit" disabled={this.state.busy}>
-            Cég létrehozása
-          </button>
-        </form>
-      </div>
+          <form className="company-setup-section primary" onSubmit={this.handleCreate}>
+            <h2>Új cég létrehozása</h2>
+            <p>Te leszel a tulajdonos. Dolgozókat ezután az admin felületen tudsz meghívni.</p>
+            <div className="company-setup-row">
+              <input
+                type="text"
+                placeholder="Vállalkozás neve"
+                aria-label="Vállalkozás neve"
+                value={this.state.companyName}
+                onChange={e => this.setState({ companyName: e.target.value })}
+                required
+              />
+              <button type="submit" disabled={this.state.busy || !this.state.companyName.trim()}>
+                {this.state.busy ? "Létrehozás…" : "Cég létrehozása"}
+              </button>
+            </div>
+          </form>
+
+          <div className="company-setup-divider">vagy</div>
+
+          <form className="company-setup-section secondary" onSubmit={this.handleAccept}>
+            <h2>Dolgozói meghívó elfogadása</h2>
+            <p>Illeszd be a cég adminjától kapott meghívókódot vagy linket.</p>
+            <div className="company-setup-row">
+              <input
+                type="text"
+                placeholder="Meghívókód"
+                aria-label="Meghívókód"
+                value={this.state.inviteCode}
+                onChange={e => this.setState({ inviteCode: e.target.value, inviteChecked: false })}
+              />
+              <button type="submit" disabled={this.state.busy || !this.state.inviteCode.trim()}>
+                Meghívó elfogadása
+              </button>
+            </div>
+            {inviteChecked && invite && (
+              <p className="company-setup-alert info" style={{ marginTop: 14, marginBottom: 0 }}>
+                Meghívó szerepkör: {invite.role === "admin" ? "admin" : "dolgozó"} · állapot: {invite.status}
+              </p>
+            )}
+            {inviteChecked && !invite && this.state.inviteCode && (
+              <p className="company-setup-alert error" style={{ marginTop: 14, marginBottom: 0 }}>
+                Ez a meghívó nem érhető el ezzel az e-mail címmel, vagy már nem érvényes.
+              </p>
+            )}
+          </form>
+        </section>
+      </main>
     );
   }
 }
