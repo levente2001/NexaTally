@@ -1,10 +1,6 @@
 import * as firebase from "firebase/app";
 import "firebase/auth";
 
-if (!process.env.REACT_APP_FIREBASE_CONFIG) {
-  console.error("REACT_APP_FIREBASE_CONFIG must be defined");
-  console.log("ENV: ", process.env);
-}
 const firebaseConfig = {
   apiKey: "AIzaSyBPMbpoXJaWgPyCjjlqF_SNzWZomU-3glE",
   authDomain: "csakvar-teszt.firebaseapp.com",
