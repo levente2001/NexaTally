@@ -36,13 +36,14 @@ export const DEMO_PRODUCTS = [
   { nev: "Dupla sajtos burger", ar: 4490, cat: "Ételek", ingredients: { "Hamburger zsemle": 1, Marhahúspogácsa: 2, Sajt: 0.08 } }
 ];
 
-export async function importDemoCatalog(firebase, userId) {
-  if (!userId) throw new Error("Nincs bejelentkezett felhasználó.");
+export async function importDemoCatalog(firebase, companyId) {
+  if (!companyId) throw new Error("Nincs kiválasztott cég.");
+  const base = "companyData/" + companyId;
   const database = firebase.database();
   const [warehouseSnapshot, productsSnapshot, categoriesSnapshot] = await Promise.all([
-    database.ref("warehouse/" + userId).once("value"),
-    database.ref("sale/" + userId).once("value"),
-    database.ref("categories/" + userId).once("value")
+    database.ref(base + "/warehouse").once("value"),
+    database.ref(base + "/sale").once("value"),
+    database.ref(base + "/categories").once("value")
   ]);
   const warehouse = warehouseSnapshot.val() || {};
   const products = productsSnapshot.val() || {};
@@ -55,17 +56,17 @@ export async function importDemoCatalog(firebase, userId) {
   DEMO_INGREDIENTS.forEach(item => {
     if (existingIngredients.has(item.name)) return;
     // Existing order logic addresses warehouse ingredients by their names as Firebase keys.
-    updates["warehouse/" + userId + "/" + item.name] = item;
+    updates[base + "/warehouse/" +  item.name] = item;
     ingredientCount += 1;
   });
   DEMO_PRODUCTS.forEach(item => {
     if (existingProducts.has(item.nev)) return;
-    updates["sale/" + userId + "/" + database.ref("sale/" + userId).push().key] = item;
+    updates[base + "/sale/" +  database.ref(base + "/sale").push().key] = item;
     productCount += 1;
   });
   ["Italok", "Kávé", "Ételek"].forEach(cat => {
     if (!existingCategories.has(cat)) {
-      updates["categories/" + userId + "/" + database.ref("categories/" + userId).push().key] = cat;
+      updates[base + "/categories/" +  database.ref(base + "/categories").push().key] = cat;
     }
   });
   if (Object.keys(updates).length) await database.ref().update(updates);

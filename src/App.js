@@ -7,6 +7,7 @@ import Signup from "./pages/signup";
 import Admin from "./pages/admin";
 import Termekek from "./pages/termekek";
 import Raktarkeszlet from "./pages/raktarkeszlet";
+import CompanySetup from "./pages/companySetup";
 
 import "./App.css";
 import "./styles/mobile-pos.css";
@@ -35,6 +36,10 @@ function App() {
           <Route path="/raktar">
             <Raktarkeszlet />
           </Route>
+          <Route exact path="/company-setup">
+            <CompanySetup />
+          </Route>
+          <Route exact path="/invite/:inviteId" component={CompanySetup} />
         </Switch>
       </div>
     </Router>

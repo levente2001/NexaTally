@@ -1,5 +1,6 @@
 import React from "react";
 import { withAuth } from "../components/auth";
+import { withCompany } from "../components/company";
 import { Link } from "react-router-dom";
 import Firebase from "firebase";
 import { initialize } from "../utils/firebase";
@@ -77,7 +78,7 @@ class Termekek extends React.Component {
     handleSubmit(e) {
         e.preventDefault();
         
-        const { ingredients, userId } = this.state;
+        const { ingredients, companyId } = this.state;
         const ingredientData = ingredients.filter(ing => ing.name).reduce((acc, ing) => {
           acc[ing.name] = Number(ing.quantity);
           return acc;
@@ -89,7 +90,7 @@ class Termekek extends React.Component {
           return;
         }
       
-        const warehouseRef = Firebase.database().ref(`warehouse/${userId}`);
+        const warehouseRef = Firebase.database().ref(`companyData/${companyId}/warehouse`);
         
         warehouseRef.once('value').then(snapshot => {
           const warehouseData = snapshot.val() || {};
@@ -125,7 +126,7 @@ class Termekek extends React.Component {
           }
       
           // Ha minden hozzávaló rendelkezésre áll → termék mentése
-          const productRef = Firebase.database().ref(`sale/${userId}`).push();
+          const productRef = Firebase.database().ref(`companyData/${companyId}/sale`).push();
           productRef.set({
             nev: this.state.productName,
             ingredients: ingredientData,
@@ -139,7 +140,7 @@ class Termekek extends React.Component {
               const item = warehouseData[key];
               if (item.name === name) {
                 const newQuantity = parseFloat(item.quantity) - parseFloat(quantityUsed);
-                Firebase.database().ref(`warehouse/${userId}/${key}`).update({ quantity: newQuantity });
+                Firebase.database().ref(`companyData/${companyId}/warehouse/${key}`).update({ quantity: newQuantity });
                 break;
               }
             }
@@ -187,64 +188,53 @@ onClickButtonn = e =>{
 
    componentDidMount() {
     initialize();
-  
-    Firebase.auth().onAuthStateChanged((user) => {
-      if (user) {
-        const userId = user.uid;
-        this.setState({ userId });
-  
-        // Termékek lekérdezése
-        const itemsRef = Firebase.database().ref(`sale/${userId}`);
-        itemsRef.on('value', (snapshot) => {
-          const items = snapshot.val() || {};
-          const newState = Object.keys(items).map((key) => ({
-            id: key,
-            nev: items[key].nev,
-            ar: items[key].ar,
-            cat: items[key].cat,
-            ingredients: Object.entries(items[key].ingredients || {}).map(([name, quantity]) => ({
-              name,
-              quantity
-            })),
-          }));
-          this.setState({ lista: newState });
-        });
-
-        const categoriesRef = Firebase.database().ref(`categories/${userId}`);
-        categoriesRef.on('value', (snapshot) => {
-        const categoryList = snapshot.val() || {};
-        const categories = Object.values(categoryList);
-        this.setState({ customCategories: categories });
-        });
-
-  
-        // Hozzávalók lekérdezése (warehouse)
-        const warehouseRef = Firebase.database().ref(`warehouse/${userId}`);
-        warehouseRef.on('value', (snapshot) => {
-          const warehouseData = snapshot.val() || {};
-          const ingredientNames = [];
-  
-          Object.values(warehouseData).forEach((item) => {
-            // ha a value is egy objektum (mint pl. "teszt alapanyag 2": {...}), akkor végigmegyünk benne is
-            if (typeof item === 'object' && !item.name) {
-              Object.values(item).forEach((subItem) => {
-                if (subItem?.name) {
-                  ingredientNames.push(subItem.name);
-                }
-              });
-            } else if (item?.name) {
-              ingredientNames.push(item.name);
-            }
+    this.dbListeners = [];
+    const companyId = this.props.companyId;
+    this.setState({ companyId });
+    const observe = (section, callback) => {
+      const ref = Firebase.database().ref("companyData/" + companyId + "/" + section);
+      ref.on("value", callback);
+      this.dbListeners.push([ref, callback]);
+    };
+    observe("sale", snapshot => {
+      const items = snapshot.val() || {};
+      const newState = Object.keys(items).map(key => ({
+        id: key,
+        nev: items[key].nev,
+        ar: items[key].ar,
+        cat: items[key].cat,
+        ingredients: Object.entries(items[key].ingredients || {}).map(([name, quantity]) => ({ name, quantity })),
+      }));
+      this.setState({ lista: newState });
+    });
+    observe("categories", snapshot => {
+      this.setState({ customCategories: Object.values(snapshot.val() || {}) });
+    });
+    observe("warehouse", snapshot => {
+      const warehouseData = snapshot.val() || {};
+      const ingredientNames = [];
+      Object.values(warehouseData).forEach(item => {
+        if (item && typeof item === "object" && !item.name) {
+          Object.values(item).forEach(subItem => {
+            if (subItem && subItem.name) ingredientNames.push(subItem.name);
           });
-  
-          console.log('Hozzávalók:', ingredientNames);
-          this.setState({ ingredientOptions: ingredientNames, warehouseItems: Object.entries(warehouseData).filter(([key, value]) => value && value.name).map(([id, value]) => ({ id, nev: value.name, type: value.type, quantity: value.quantity })) });
-        });
-      }
+        } else if (item && item.name) {
+          ingredientNames.push(item.name);
+        }
+      });
+      this.setState({
+        ingredientOptions: ingredientNames,
+        warehouseItems: Object.entries(warehouseData)
+          .filter(([, value]) => value && value.name)
+          .map(([id, value]) => ({ id, nev: value.name, type: value.type, quantity: value.quantity })),
+      });
     });
   }
-  
-  
+
+  componentWillUnmount() {
+    for (const [ref, callback] of (this.dbListeners || [])) ref.off("value", callback);
+  }
+
 
 
 handleUpdateQuantity = () => {
@@ -256,7 +246,7 @@ handleUpdateQuantity = () => {
       }, {});
   
       // Reference to the Firebase path of the selected item
-      const itemRef = Firebase.database().ref(`sale/${this.state.userId}`).child(this.state.selectedItem.id);
+      const itemRef = Firebase.database().ref(`companyData/${this.state.companyId}/sale`).child(this.state.selectedItem.id);
   
       // Update Firebase with the new name, price, and ingredients
       itemRef.update({
@@ -282,7 +272,7 @@ handleUpdateQuantity = () => {
   
 
 handleAddItem = () => {
-    const itemsRef = Firebase.database().ref(`products/${this.state.userId}`);
+    const itemsRef = Firebase.database().ref(`companyData/${this.state.companyId}/products`);
     const newItem = {
         nev: this.nevInput.value,
         ar: this.priceInput.value,
@@ -294,7 +284,7 @@ handleAddItem = () => {
 }
 
 handleDeleteItem = (itemId) => {
-    const itemsRef = Firebase.database().ref(`sale/${this.state.userId}`).child(itemId);
+    const itemsRef = Firebase.database().ref(`companyData/${this.state.companyId}/sale`).child(itemId);
     itemsRef.remove();
     this.setState({ openModal: false, selectedItem: null });
 }
@@ -341,21 +331,21 @@ handleSearchChange = (event) => {
         categories={this.state.customCategories}
         warehouse={this.state.warehouseItems || []}
         onSave={async (product, editing) => {
-          const { userId } = this.state;
-          if (!userId) throw new Error("Jelentkezz be!");
-          const path = "sale/" + userId;
+          const { companyId } = this.state;
+          if (!companyId) throw new Error("Jelentkezz be!");
+          const path = "companyData/" + companyId + "/sale";
           const reference = editing ? Firebase.database().ref(path + "/" + product.id) : Firebase.database().ref(path).push();
           const { id, ...data } = product;
           await reference.set(data);
         }}
-        onDelete={id => Firebase.database().ref("sale/" + this.state.userId + "/" + id).remove()}
+        onDelete={id => Firebase.database().ref("companyData/" + this.state.companyId + "/sale/" + id).remove()}
         onAddCategory={async category => {
           const normalized = category.trim();
           if (!normalized) return;
           if (this.state.customCategories.includes(normalized)) return;
-          await Firebase.database().ref("categories/" + this.state.userId).push(normalized);
+          await Firebase.database().ref("companyData/" + this.state.companyId + "/categories").push(normalized);
         }}
-        onImportDemo={() => importDemoCatalog(Firebase, this.state.userId)}
+        onImportDemo={() => importDemoCatalog(Firebase, this.state.companyId)}
       />
       <div className="nexa-desktop">
       <div className="main">
@@ -534,7 +524,7 @@ handleSearchChange = (event) => {
                         <button
                             onClick={() => {
                             if (!this.state.newCategoryName.trim()) return;
-                            const categoryRef = Firebase.database().ref(`categories/${this.state.userId}`);
+                            const categoryRef = Firebase.database().ref(`companyData/${this.state.companyId}/categories`);
                             categoryRef.push(this.state.newCategoryName.trim());
                             this.setState({ newCategoryName: '' });
                             }}
@@ -578,4 +568,4 @@ handleSearchChange = (event) => {
   }
 }
 
-export default withAuth(Termekek);
+export default withCompany(withAuth(Termekek));

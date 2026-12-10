@@ -2,8 +2,7 @@ import React from "react";
 import { render } from "@testing-library/react";
 import App from "./App";
 
-test("renders learn react link", () => {
-  const { getByText } = render(<App />);
-  const heading = getByText(/React Firebase Login/i);
-  expect(heading).toBeInTheDocument();
+test("renders the NexaTally app shell", () => {
+  const { container } = render(<App />);
+  expect(container.querySelector(".App")).toBeInTheDocument();
 });
