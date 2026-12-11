@@ -115,3 +115,69 @@ button:hover {
   display: flex;
   margin: auto;
 }
+
+
+/* Scoped admin redesign. Legacy rules above remain for existing screens. */
+.App:has(> .nt-admin) { display:block; width:100%; height:auto; min-height:100vh; min-height:100dvh; }
+.nt-admin { width:100%; min-width:0; justify-self:stretch; align-self:start; min-height:100vh; min-height:100dvh; background:#fff; color:#0f172a; font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif; text-align:left; }
+.nt-admin * { box-sizing:border-box; }
+.nt-admin-header { border-bottom:1px solid #e2e8f0; background:#fff; }
+.nt-admin-header-inner { max-width:1200px; margin:auto; padding:16px clamp(16px,4vw,48px); display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.nt-admin-brand { display:flex; align-items:center; gap:10px; color:#0f172a; text-decoration:none; font-size:22px; letter-spacing:-.03em; }
+.nt-admin-logo { flex:0 0 42px; width:42px; height:42px; display:grid; place-items:center; border-radius:13px; background:linear-gradient(135deg,#ff7a59,#f43f5e); color:white; font-size:22px; font-weight:800; }
+.nt-admin-back { color:#475569; font-size:14px; font-weight:650; text-decoration:none; padding:10px 12px; border:1px solid #e2e8f0; border-radius:12px; white-space:nowrap; }
+.nt-admin-main { max-width:1200px; margin:auto; padding:clamp(24px,4vw,48px) clamp(16px,4vw,48px) 48px; }
+.nt-admin-heading { margin-bottom:26px; }
+.nt-admin-eyebrow { color:#be123c; font-size:12px; font-weight:750; text-transform:uppercase; letter-spacing:.08em; margin-bottom:6px; }
+.nt-admin h1 { font:750 clamp(28px,4vw,40px)/1.15 Inter,system-ui,sans-serif; color:#0f172a; letter-spacing:-.035em; margin:0 0 10px; }
+.nt-admin h2 { font:750 24px/1.25 Inter,system-ui,sans-serif; color:#0f172a; margin:0 0 8px; overflow-wrap:anywhere; }
+.nt-admin h3 { font:700 19px/1.35 Inter,system-ui,sans-serif; color:#0f172a; margin:0 0 16px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.nt-admin p { font:400 15px/1.6 Inter,system-ui,sans-serif; color:#475569; margin:0 0 16px; overflow-wrap:anywhere; }
+.nt-admin-shortcuts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-bottom:20px; }
+.nt-admin-shortcuts a { display:flex; gap:14px; align-items:center; padding:20px; border:1px solid #e2e8f0; border-radius:18px; color:#0f172a; text-decoration:none; min-width:0; }
+.nt-admin-shortcuts a:hover { border-color:#fda4af; background:#fffaf8; }
+.nt-admin-shortcuts a > span:nth-child(2) { flex:1; min-width:0; }
+.nt-admin-shortcuts strong,.nt-admin-shortcuts small { display:block; overflow-wrap:anywhere; }
+.nt-admin-shortcuts strong { font-size:17px; }
+.nt-admin-shortcuts small { font-size:13px; color:#64748b; margin-top:3px; }
+.nt-admin-shortcut-icon { display:grid; place-items:center; width:48px; height:48px; flex:0 0 48px; background:#fff1f2; color:#be123c; font-size:24px; border-radius:13px; }
+.nt-admin-management { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:20px; align-items:start; }
+.nt-admin-card { border:1px solid #e2e8f0; border-radius:20px; padding:clamp(18px,2.5vw,28px); background:#fff; min-width:0; }
+.nt-admin-company,.nt-admin-invites,.nt-admin-migration,.nt-admin-alert { grid-column:1/-1; }
+.nt-admin-company { background:#fffaf8; border-color:#fecdd3; }
+.nt-admin-company p,.nt-admin-card p:last-child { margin-bottom:0; }
+.nt-admin-count { background:#f1f5f9; color:#475569; font-size:12px; padding:3px 8px; border-radius:999px; }
+.nt-admin ul.nt-admin-list { list-style:none; margin:0; padding:0; width:100%; }
+.nt-admin .nt-admin-list li { display:flex; flex-wrap:wrap; align-items:center; gap:12px; justify-content:space-between; background:transparent; color:#0f172a; font:inherit; height:auto; line-height:1.5; border-radius:0; border-top:1px solid #e2e8f0; margin:0; padding:14px 0; min-width:0; }
+.nt-admin .nt-admin-list li:last-child { padding-bottom:0; }
+.nt-admin-person { flex:1 1 160px; min-width:0; }
+.nt-admin-person strong { display:block; font-size:14px; overflow-wrap:anywhere; }
+.nt-admin-person span { display:block; color:#64748b; font-size:13px; margin-top:4px; }
+.nt-admin-actions { display:flex; flex-wrap:wrap; gap:8px; min-width:0; }
+.nt-admin-actions:empty { display:none; }
+.nt-admin form.nt-admin-form { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; align-items:stretch; margin:0 0 16px; }
+.nt-admin input,.nt-admin select { display:block; width:100%; min-width:0; height:48px; margin:0; padding:0 12px; background:#fff; color:#0f172a; border:1px solid #cbd5e1; border-radius:12px; font:400 16px/1.4 Inter,system-ui,sans-serif; }
+.nt-admin input[readonly] { margin-top:8px; background:#f8fafc; }
+.nt-admin button { width:auto; min-width:0; max-width:100%; height:auto; min-height:42px; margin:0; padding:10px 14px; background:#be123c; color:#fff; border:1px solid transparent; border-radius:12px; font:650 14px/1.4 Inter,system-ui,sans-serif; white-space:normal; overflow-wrap:anywhere; cursor:pointer; }
+.nt-admin .nt-admin-form button { width:100%; min-height:48px; }
+.nt-admin .nt-admin-actions button,.nt-admin-migration button { background:#f8fafc; border-color:#cbd5e1; color:#334155; }
+.nt-admin button:hover:not(:disabled) { opacity:.85; }
+.nt-admin button:disabled { opacity:.48; cursor:not-allowed; }
+.nt-admin a:focus-visible,.nt-admin button:focus-visible,.nt-admin input:focus-visible,.nt-admin select:focus-visible { outline:3px solid #fb7185; outline-offset:2px; }
+.nt-admin p.nt-admin-alert { margin:0; padding:12px 16px; border:1px solid #99f6e4; border-radius:12px; background:#f0fdfa; color:#0f766e; }
+.nt-admin p.nt-admin-alert.error { background:#fff1f2; color:#be123c; border-color:#fecdd3; }
+.nt-admin-bottom { display:none; }
+@media(max-width:899px) { .nt-admin-management { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:767px) {
+  .nt-admin-main { padding-bottom:calc(100px + env(safe-area-inset-bottom,0px)); }
+  .nt-admin-shortcuts { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .nt-admin-management { gap:14px; }
+  .nt-admin-card { border-radius:16px; }
+  .nt-admin-header-inner { padding:12px 16px; }
+  .nt-admin-brand { font-size:19px; }
+  .nt-admin-bottom { position:fixed; z-index:5; bottom:0; left:0; right:0; display:flex; justify-content:space-around; gap:4px; padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px)); background:#fff; border-top:1px solid #e2e8f0; }
+  .nt-admin-bottom a { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px 2px; border-radius:12px; color:#475569; text-decoration:none; font-size:11px; font-weight:650; text-align:center; }
+  .nt-admin-bottom a span { font-size:23px; line-height:1.1; }
+  .nt-admin-bottom a.active { color:#be123c; background:#fff1f2; }
+}
+@media(max-width:400px) { .nt-admin-back { font-size:12px; padding:8px; } .nt-admin-actions { width:100%; } .nt-admin-actions button { flex:1 1 100px; } }
