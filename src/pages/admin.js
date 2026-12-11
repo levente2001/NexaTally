@@ -104,20 +104,20 @@ class Admin extends React.Component {
     const { company, companyRole, user } = this.props;
     const isManager = isManagerRole(companyRole);
     return (
-      <section style={{ maxWidth: 760, margin: "24px auto", padding: "0 16px", fontFamily: "sans-serif" }}>
-        <h2>{company && company.name}</h2>
+      <section className="nt-admin-management">
+        <div className="nt-admin-card nt-admin-company"><div className="nt-admin-eyebrow">Vállalkozás</div><h2>{company && company.name}</h2>
         <p>
           Csomag: {(company && company.plan) || "free"} · Szerepköröd:{" "}
           {ROLE_LABELS[companyRole] || companyRole}
-        </p>
-        {this.state.error && <p className="error">{this.state.error}</p>}
-        {this.state.message && <p>{this.state.message}</p>}
+        </p></div>
+        {this.state.error && <p className="nt-admin-alert error" role="alert">{this.state.error}</p>}
+        {this.state.message && <p className="nt-admin-alert" role="status">{this.state.message}</p>}
 
-        <h3>Dolgozók</h3>
-        <ul>
+        <section className="nt-admin-card nt-admin-members"><h3>Dolgozók <span className="nt-admin-count">{this.state.members.length}</span></h3>
+        <ul className="nt-admin-list">
           {this.state.members.map(member => (
-            <li key={member.uid} style={{ marginBottom: 8 }}>
-              {member.email || member.uid} — {ROLE_LABELS[member.role] || member.role}
+            <li key={member.uid}>
+              <div className="nt-admin-person"><strong>{member.email || member.uid}</strong><span>{ROLE_LABELS[member.role] || member.role}</span></div><div className="nt-admin-actions">
               {companyRole === "owner" && member.role !== "owner" && (
                 <>
                   {" "}
@@ -159,27 +159,29 @@ class Admin extends React.Component {
                   </button>
                 </>
               )}
-            </li>
+            </div></li>
           ))}
-        </ul>
+        </ul></section>
 
         {isManager && (
           <>
-            <h3>Dolgozó meghívása e-mail címmel</h3>
+            <section className="nt-admin-card nt-admin-invite"><h3>Dolgozó meghívása</h3>
             <p>
               Ebben a fázisban nem küldünk e-mailt: a rendszer meghívólinket készít,
               amelyet te másolsz át a dolgozónak. A meghívó 7 napig érvényes, és csak
               a megadott e-mail címmel bejelentkezve fogadható el.
             </p>
-            <form onSubmit={this.handleInvite}>
+            <form className="nt-admin-form" onSubmit={this.handleInvite}>
               <input
                 type="email"
+                aria-label="Dolgozó e-mail címe"
                 placeholder="dolgozo@ceg.hu"
                 value={this.state.inviteEmail}
                 onChange={e => this.setState({ inviteEmail: e.target.value })}
                 required
               />
               <select
+                aria-label="Szerepkör"
                 value={this.state.inviteRole}
                 onChange={e => this.setState({ inviteRole: e.target.value })}
               >
@@ -195,6 +197,7 @@ class Admin extends React.Component {
                 Meghívólink:{" "}
                 <input
                   type="text"
+                  aria-label="Meghívólink"
                   readOnly
                   value={this.state.createdInviteLink}
                   onFocus={e => e.target.select()}
@@ -203,11 +206,11 @@ class Admin extends React.Component {
               </p>
             )}
 
-            <h3>Meghívók</h3>
-            <ul>
+            </section><section className="nt-admin-card nt-admin-invites"><h3>Meghívók <span className="nt-admin-count">{this.state.invites.length}</span></h3>
+            <ul className="nt-admin-list">
               {this.state.invites.map(invite => (
-                <li key={invite.id} style={{ marginBottom: 8 }}>
-                  {invite.email} — {ROLE_LABELS[invite.role] || invite.role} — {invite.status}
+                <li key={invite.id}>
+                  <div className="nt-admin-person"><strong>{invite.email}</strong><span>{ROLE_LABELS[invite.role] || invite.role} · {invite.status}</span></div><div className="nt-admin-actions">
                   {invite.status === "pending" && (
                     <>
                       {" "}
@@ -231,15 +234,15 @@ class Admin extends React.Component {
                       </button>
                     </>
                   )}
-                </li>
+                </div></li>
               ))}
-            </ul>
+            </ul>{!this.state.invites.length && <p>Még nincs meghívó.</p>}</section>
           </>
         )}
 
         {companyRole === "owner" && (
           <>
-            <h3>Korábbi adatok átmásolása</h3>
+            <section className="nt-admin-card nt-admin-migration"><h3>Korábbi adatok átmásolása</h3>
             <p>
               Ha korábban saját felhasználói fiókod alatt használtad a NexaTallyt, az
               adataidat átmásolhatod ebbe a cégbe. A másolás nem törli a forrást, és
@@ -247,7 +250,7 @@ class Admin extends React.Component {
             </p>
             <button type="button" disabled={this.state.busy} onClick={this.handleMigrate}>
               Korábbi adataim átmásolása
-            </button>
+            </button></section>
           </>
         )}
       </section>
@@ -256,42 +259,32 @@ class Admin extends React.Component {
 
   render() {
     return (
-      <>
-        <div className="nexa-mobile nexa-mobile-admin">
-          <header className="nexa-mobile-header">
-            <div className="nexa-mobile-brand"><span>Nexa</span>Tally</div>
-            <Link className="nexa-role" to="/">Rendelések</Link>
-          </header>
-          <main className="nexa-mobile-main">
-            <div className="nexa-mobile-title-row"><h1>Beállítások</h1></div>
-            <div className="nexa-admin-links">
-              <Link to="/termekek"><span>◈</span>Termékek <span>›</span></Link>
-              <Link to="/raktar"><span>▣</span>Raktárkészlet <span>›</span></Link>
-            </div>
-            {this.renderManagement()}
-          </main>
-          <nav className="nexa-bottom-nav">
-            <Link to="/"><span>☷</span>Rendelések</Link>
-            <Link to="/"><span>＋</span>Új tétel</Link>
-            <Link to="/raktar"><span>▣</span>Készlet</Link>
-            <Link className="active" to="/admin"><span>•••</span>Több</Link>
-          </nav>
-        </div>
-        <div className="nexa-desktop">
-          <div className="main">
-            <div className="cont">
-              <Link style={{ textDecoration: "none", color: "white" }} to="/termekek">
-                <div className="termhozzaadas">Termékek</div>
-              </Link>
-              <Link style={{ textDecoration: "none", color: "white" }} className="egy" to="/raktar">
-                <div className="termhozzaadas egy">Raktárkészlet</div>
-              </Link>
-            </div>
-            {this.renderManagement()}
-            <Link to="/">Vissza</Link>
+      <div className="nt-admin">
+        <header className="nt-admin-header">
+          <div className="nt-admin-header-inner">
+            <Link to="/" className="nt-admin-brand"><span className="nt-admin-logo">N</span><strong>NexaTally</strong></Link>
+            <Link className="nt-admin-back" to="/">← Rendelések</Link>
           </div>
-        </div>
-      </>
+        </header>
+        <main className="nt-admin-main">
+          <div className="nt-admin-heading">
+            <div className="nt-admin-eyebrow">Adminisztráció</div>
+            <h1>Beállítások</h1>
+            <p>Kezeld vállalkozásod, termékeid és munkatársaid egy helyen.</p>
+          </div>
+          <nav className="nt-admin-shortcuts" aria-label="Gyors elérés">
+            <Link to="/termekek"><span className="nt-admin-shortcut-icon" aria-hidden="true">◈</span><span><strong>Termékek</strong><small>Termékkatalógus kezelése</small></span><span aria-hidden="true">›</span></Link>
+            <Link to="/raktar"><span className="nt-admin-shortcut-icon" aria-hidden="true">▣</span><span><strong>Raktárkészlet</strong><small>Alapanyagok és készletek</small></span><span aria-hidden="true">›</span></Link>
+          </nav>
+          {this.renderManagement()}
+        </main>
+        <nav className="nt-admin-bottom" aria-label="Mobil navigáció">
+          <Link to="/"><span>☷</span>Rendelések</Link>
+          <Link to="/"><span>＋</span>Új tétel</Link>
+          <Link to="/raktar"><span>▣</span>Készlet</Link>
+          <Link className="active" aria-current="page" to="/admin"><span>•••</span>Több</Link>
+        </nav>
+      </div>
     );
   }
 }
