@@ -102,48 +102,20 @@ class SignUp extends React.Component {
     const errorMsg = this.state.error;
 
     return (
-      <form onSubmit={this.handleSubmit}>
-        <div className="containerr">
-          <h2>{en.GREETINGS.SIGNUP}</h2>
-
-          <input
-            type="text"
-            placeholder="Vállalkozás neve (meghívó esetén hagyd üresen)"
-            name="companyName"
-            onChange={this.handleInputChange}
-          />
-
-          <input
-            type="text"
-            placeholder={en.FORM_FIELDS.EMAIL}
-            name="email"
-            onChange={this.handleInputChange}
-            required
-          />
-
-          <input
-            type="password"
-            placeholder={en.FORM_FIELDS.PASSWORD}
-            name="password"
-            onChange={this.handleInputChange}
-            required
-          />
-
-          <input
-            type="password"
-            placeholder={en.FORM_FIELDS.RETYPE_PASSWORD}
-            name="retype"
-            onChange={this.handleInputChange}
-            required
-          />
-
-          {errorMsg && <p className="error">Error: {errorMsg}</p>}
-          <button type="submit">Signup</button>
-
-          <p>Már van fiókod?</p>
-          <Link to="/login">Bejelentkezés</Link>
-        </div>
-      </form>
+      <main className="auth-page">
+        <form className="auth-card" onSubmit={this.handleSubmit}>
+          <div className="auth-brand"><div className="auth-logo">N</div><div><strong>NexaTally</strong><span>Egyszerű vendéglátós rendszer</span></div></div>
+          <h1>Fiók létrehozása</h1>
+          <p className="auth-lead">Hozd létre a céged, vagy meghívóval csatlakozz egy meglévőhöz.</p>
+          <label className="auth-field"><span>Vállalkozás neve</span><input type="text" autoComplete="organization" placeholder="Meghívó esetén hagyd üresen" name="companyName" onChange={this.handleInputChange} /></label>
+          <label className="auth-field"><span>{en.FORM_FIELDS.EMAIL}</span><input type="email" autoComplete="email" placeholder="nev@ceg.hu" name="email" onChange={this.handleInputChange} required /></label>
+          <label className="auth-field"><span>{en.FORM_FIELDS.PASSWORD}</span><input type="password" autoComplete="new-password" placeholder="••••••••" name="password" onChange={this.handleInputChange} required /></label>
+          <label className="auth-field"><span>{en.FORM_FIELDS.RETYPE_PASSWORD}</span><input type="password" autoComplete="new-password" placeholder="••••••••" name="retype" onChange={this.handleInputChange} required /></label>
+          {errorMsg && <p className="auth-error error">{errorMsg}</p>}
+          <button className="auth-submit" type="submit">Regisztráció</button>
+          <p className="auth-alt">Már van fiókod? <Link to="/login">Bejelentkezés</Link></p>
+        </form>
+      </main>
     );
   }
 }
