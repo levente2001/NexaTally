@@ -8,6 +8,7 @@ import { Modal } from 'react-responsive-modal';
 import 'react-responsive-modal/styles.css';
 
 import "../styles/admin.css";
+import "../styles/catalog.css";
 import MobileProducts from "../components/MobileProducts";
 import { importDemoCatalog } from "../utils/demoCatalog";
 

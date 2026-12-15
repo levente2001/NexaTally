@@ -1,0 +1,17 @@
+/* Products / ingredients pages + modal polish (scoped overrides). */
+.react-responsive-modal-modal{border-radius:20px!important;padding:0!important;max-width:min(760px,94vw)!important;width:100%;box-shadow:0 24px 70px rgba(15,23,42,.28)!important;overflow:hidden}
+.react-responsive-modal-closeButton{top:12px!important;right:12px!important;background:#f1f5f9;border-radius:999px}
+.modal-content{width:100%!important;max-height:86dvh;overflow:auto;padding:clamp(20px,4vw,32px)!important;border-radius:20px;text-align:left!important;color:#0f172a;font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.modal-content h2{font-size:24px;letter-spacing:-.02em;margin:0 36px 8px 0}
+.modal-content label{font-size:14px;color:#334155}
+.modal-content .input,.modal-content input,.modal-content select{width:100%;min-height:46px;padding:11px 12px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;color:#0f172a;font:inherit;box-sizing:border-box}
+.modal-content .input:focus,.modal-content input:focus,.modal-content select:focus{outline:3px solid rgba(112,182,159,.25);border-color:#70b69f}
+.modal-content button{width:auto;min-height:44px;padding:11px 16px;border:0;border-radius:11px;font:inherit;font-weight:700;cursor:pointer;margin:6px 6px 0 0}
+.modal-content button:hover{filter:brightness(1.04)}
+.cucclisttermekek{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px;width:min(60vw,920px)}
+.tetelelistaterme{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px 16px;box-shadow:0 4px 16px rgba(15,23,42,.05)}
+.szamlalomasik{font-weight:700;color:#0f172a;overflow-wrap:anywhere}
+.cucclihozzmasik{margin-left:auto;color:#475569;font-weight:650;white-space:nowrap}
+.szamlalok{cursor:pointer;background:#f1f5f9;color:#334155;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700}
+.szamlalok:hover{background:#e2e8f0}
+@media(max-width:760px){.cucclisttermekek{width:94vw}.modal-content{max-height:92dvh}.modal-content button{width:100%;margin-right:0}}
